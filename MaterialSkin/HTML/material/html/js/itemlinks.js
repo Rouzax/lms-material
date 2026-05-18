@@ -19,6 +19,25 @@ function show_artist(event, id, title, page) {
     browseItem(event, ["albums"], ["artist_id:"+id, ARTIST_ALBUM_TAGS, SORT_KEY+ARTIST_ALBUM_SORT_PLACEHOLDER], unescape(title), page);
 }
 
+function show_artist_list(event, artist_ids, artists, title, page) {
+    if (undefined!=artist_ids) {
+        event.stopPropagation();
+        if (artist_ids.length==1) {
+            show_artist(event, artist_ids[0], escape(artists[0]), page);
+            return;
+        }
+        var choices = [];
+        for (var i=0, len=artist_ids.length; i<len; ++i) {
+            choices.push({title:artists[i], id:artist_ids[i]});
+        }
+        choose(ACTIONS[GOTO_ARTIST_ACTION].title, choices).then(choice => {
+            if (undefined!=choice) {
+                show_artist(event, choice.id, escape(choice.title), page);
+            }
+        });
+    }
+}
+
 function showAlbum(event, album, title, page, subtitle) {
     browseItem(event, ["tracks"], ["album_id:"+album, trackTags(true), SORT_KEY+"tracknum"], unescape(title), page, undefined==subtitle ? subtitle : unescape(subtitle));
 }

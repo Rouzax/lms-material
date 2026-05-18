@@ -1230,12 +1230,20 @@ function parseBrowseResp(data, parent, options, cacheKey) {
                     }
                 }
 
+                if (undefined!=i.display_artist) {
+                    artist = i.display_artist;
+                }
+
                 if ((!IS_MOBILE || lmsOptions.touchLinks) && undefined!=artist_ids && undefined!=artists && artists.length==artist_ids.length) {
-                    let entries = [];
-                    for (let a=0, al=artists.length; a<al; ++a) {
-                        entries.push("<obj class=\"link-item\" onclick=\"show_artist(event, "+artist_ids[a]+",\'"+escape(artists[a])+"\', \'browse\')\">" + artists[a] + "</obj>");
+                    if (undefined!=i.display_artist && artists.length>1) {
+                        subtitleLinks = "<obj class=\"link-item\" onclick=\"show_artist_list(event, ["+artist_ids+"], ['"+artists.map(a => escape(a)).join("','")+"'], \'"+escape(i.display_artist)+"\', \'browse\')\">" + i.display_artist + "</obj>";
+                    } else {
+                        let entries = [];
+                        for (let a=0, al=artists.length; a<al; ++a) {
+                            entries.push("<obj class=\"link-item\" onclick=\"show_artist(event, "+artist_ids[a]+",\'"+escape(artists[a])+"\', \'browse\')\">" + artists[a] + "</obj>");
+                        }
+                        subtitleLinks = entries.join(", ");
                     }
-                    subtitleLinks = entries.join(", ");
                 }
 
                 if (LMS_VERSION>=80300 && undefined==i.extid && undefined==artists && undefined!=parent && undefined!=parent.title && undefined!=parent.id && !parent.id.startsWith(MUSIC_ID_PREFIX)) {
